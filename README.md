@@ -1,177 +1,124 @@
-# 🚀 DevOps Pipeline Puzzle
+# DevOps Pipeline Puzzle
 
-> **Build it. Test it. Deploy it. Monitor it.**  
-> A fast, interactive web game designed for workshops, college hackathons, and classroom activities to teach the DevOps lifecycle through hands-on gameplay.
+[![CI](https://github.com/Pratikvatsh/devops-pipeline-puzzle/actions/workflows/ci.yml/badge.svg)](https://github.com/Pratikvatsh/devops-pipeline-puzzle/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Pratikvatsh/devops-pipeline-puzzle)
-![Node.js Version](https://img.shields.io/badge/node-%3E%3D18.0.0-339933?logo=node.js&logoColor=white)
-![Express](https://img.shields.io/badge/express-4.21-000000?logo=express&logoColor=white)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
-
----
+A browser game that teaches the stages of a DevOps pipeline. Players put six shuffled stages in order, answer a short quiz, and see where they land on a live leaderboard. A game takes about five minutes, and players join from a phone with just a name, so it's easy to run with a room full of students at a workshop or hackathon.
 
 <p align="center">
-  <img src="docs/hero-banner.jpg" alt="DevOps Pipeline Puzzle Banner" width="100%" style="border-radius: 10px; max-width: 900px;" />
+  <img src="docs/hero-banner.jpg" width="900" alt="DevOps Pipeline Puzzle banner showing the six stages: Code, Build, Test, Package, Deploy and Monitor" />
 </p>
 
----
+## How a game works
 
-## 💡 Why this exists
+### 1. Put the pipeline in order
 
-Teaching CI/CD pipelines through slides usually puts people to sleep. 
-
-**DevOps Pipeline Puzzle** turns the core concepts into a quick 5-minute competitive challenge. Players jump in from their phone or browser (no login or app installs needed), figure out the proper sequence of DevOps stages, test their knowledge with a rapid quiz, and fight for the top spot on the live leaderboard.
-
----
-
-## 🎮 How the Game Works
-
-```
-[ CODE ] ➜ [ BUILD ] ➜ [ TEST ] ➜ [ PACKAGE ] ➜ [ DEPLOY ] ➜ [ MONITOR ]
-```
-
-### 1. Mission 1: Reconstruct the Pipeline
-Cards arrive shuffled in random order. Players tap or drag cards to swap positions until they find the classic DevOps workflow. First-try solves score the highest points (20 pts), with hints provided if cards are out of order.
+The six stage cards start shuffled. Players drag a card, or tap two cards, to swap them. A wrong order gets a hint about the first stage that's out of place. Solving it on the first try earns 20 points, the second try 15, and any later try 10.
 
 <p align="center">
-  <img src="docs/pipeline-puzzle.png" alt="Mission 1 - Pipeline Puzzle" width="85%" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.4);" />
+  <img src="docs/pipeline-puzzle.png" width="760" alt="Shuffled pipeline stage cards waiting to be put in order" />
 </p>
 
-### 2. Mission 2: Rapid DevOps Quiz
-Once the pipeline passes, players face 6 randomized questions pulled from a bank of 16 DevOps scenarios (covering linting, containerization, staging environments, rollbacks, and observability). Each answer gives instant feedback with an explanation.
+### 2. Answer the quiz
+
+Next come six questions drawn at random from a bank of 16. They cover Git, CI/CD, Docker, Kubernetes, infrastructure as code and observability. Every answer shows right away whether it was correct, with a short explanation. A correct answer is worth 10 points.
 
 <p align="center">
-  <img src="docs/quiz-question.png" alt="Mission 2 - DevOps Quiz" width="85%" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.4);" />
+  <img src="docs/quiz-question.png" width="760" alt="A quiz question with four answer options" />
 </p>
 
-### 3. Mission 3: Victory Card & Live Leaderboard
-At the end, players receive a downloadable scorecard showing their percentage and game code, plus their standing on the community leaderboard.
+### 3. Check the score
+
+The results card shows the score as a percentage along with the game code, and players can download it as a PNG. The leaderboard lists the top 20 scores.
 
 <p align="center">
-  <img src="docs/results-card.png" alt="Mission 3 - Results Scorecard" width="48%" style="border-radius: 8px; vertical-align: top;" />
+  <img src="docs/results-card.png" width="48%" alt="Results card with the final score and game code" />
   &nbsp;
-  <img src="docs/leaderboard.png" alt="Leaderboard" width="48%" style="border-radius: 8px; vertical-align: top;" />
+  <img src="docs/leaderboard.png" width="48%" alt="Leaderboard ranked by score" />
 </p>
 
----
+## Scoring
 
-## 🛠️ Architecture & Under the Hood
+| Part | Points |
+| --- | --- |
+| Pipeline | 20 on the first try, 15 on the second, 10 after that |
+| Quiz | 10 per correct answer, 6 questions |
+| Total | 80 |
 
-We built this intentionally lean: zero front-end build tools, zero giant client bundles, and pure server-side authority.
+## Design notes
 
-- **Server-Authoritative Validation**: The browser never decides if an answer is right or calculates scores. Every swap verification and quiz answer is validated in Node.js rather than trusted to client-side scoring.
-- **Dual Storage Modes**:
-  - **In-Memory Store (Default for quick sessions)**: Set `USE_MEMORY_STORE=true` and run the entire game without setting up any external database.
-  - **Supabase PostgreSQL**: Connect a free Supabase instance for persistent multi-day events and permanent leaderboards.
-- **Refresh & Disconnect Safe**: Mid-game accidental refreshes automatically recover the session from local game state tokens.
-- **Lightweight Vanilla UI**: Pure modern CSS variables, responsive mobile-first touch layout, and zero client dependencies.
+The server decides every point. The browser only sends the player's stage order and chosen answers, and the Node.js server checks them and keeps the score, so editing the page in the browser's dev tools can't change a result. One of the tests sends the same answer several times in parallel and checks that the question only scores once.
 
----
+Stage order and question selection use a Fisher-Yates shuffle driven by `crypto.randomInt`, and each game gets a random code such as `GAME-3F9A1C`.
 
-## ⚡ Quick Start (Local Setup)
+A player who refreshes mid-game carries on where they left off, because the session is kept in `sessionStorage`.
 
-Requirements: [Node.js 18+](https://nodejs.org/) installed on your computer.
+The front end is plain HTML, CSS and JavaScript in `public/`, with no framework and no build step.
+
+Game state and the leaderboard live in Supabase (PostgreSQL). For local play or a one-off event, `USE_MEMORY_STORE=true` keeps everything in memory instead, and it's gone when the server stops.
+
+## Run it locally
+
+You need Node.js 18 or newer. CI tests on Node 22 and 24.
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/Pratikvatsh/devops-pipeline-puzzle.git
 cd devops-pipeline-puzzle
-
-# 2. Install dependencies
 npm ci
+cp .env.example .env        # PowerShell: Copy-Item .env.example .env
+```
 
-# 3. Copy .env.example to .env (PowerShell: Copy-Item .env.example .env)
-# Set USE_MEMORY_STORE=true in .env for a local demo without Supabase
+To play without Supabase, set `USE_MEMORY_STORE=true` in `.env`. Then start the server and open http://localhost:3000:
 
-# 4. Start the server
+```bash
 npm start
 ```
 
-Visit **`http://localhost:3000`** in your browser.
+`npm run dev` restarts the server when files change. `npm test` runs 8 API tests that cover a full game, the scoring rules, input validation and the leaderboard. They use the in-memory store and need no network.
 
-> **Want live auto-reload while editing code?** Run `npm run dev`.  
-> **Run automated test suite:** Run `npm test` (all 8 API and game flow tests run offline).
-
----
-
-## ☁️ Deploy in 1 Click (Render)
-
-The included Render blueprint can deploy the app for browser-based play. Hosting plans and pricing depend on your Render account:
+## Deploy to Render
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Pratikvatsh/devops-pipeline-puzzle)
 
-1. Click the button above (or open [render.com/deploy](https://render.com/deploy?repo=https://github.com/Pratikvatsh/devops-pipeline-puzzle)).
-2. Log in with your GitHub account.
-3. Click **Apply** / **Create Web Service**.  
-   Render will read `render.yaml`, install packages, and boot the web service.
-4. Share the generated `https://<your-app>.onrender.com` link with your players!
+`render.yaml` describes a free Render web service that uses the in-memory store. Scores reset whenever the service restarts, so connect Supabase if the leaderboard needs to last.
 
-The blueprint uses temporary in-memory storage. Scores are lost when the service restarts; configure Supabase for persistence.
+## Persistent leaderboard with Supabase
 
----
+1. Create a Supabase project.
+2. Open the SQL Editor and run the contents of `supabase/schema.sql`.
+3. Copy the project URL and a secret key (Settings → API Keys).
+4. Put them in `.env`, or in the service's environment settings on Render:
 
-## 🗄️ Optional: Connecting Supabase (Persistent Leaderboard)
-
-If you want the leaderboard to persist across server restarts:
-
-1. Create a free project at [supabase.com](https://supabase.com).
-2. Go to **SQL Editor** → **New Query**, paste the contents of `supabase/schema.sql`, and hit **Run**.
-3. In your project settings (Settings → API), grab your:
-   - **Project URL**
-   - **Service Role Secret Key** (`sb_secret_...`)
-4. In your `.env` (or Render environment variables), set:
    ```env
    SUPABASE_URL=https://your-project.supabase.co
-   SUPABASE_SERVICE_ROLE_KEY=sb_secret_your_key_here
+   SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
    USE_MEMORY_STORE=false
    ```
-5. Restart your server. The log will confirm `(store: supabase)`.
 
----
+5. Restart the server. The startup log should end with `(store: supabase)`.
 
-## 📂 Project Structure
+## Project structure
 
-```
+```text
 devops-pipeline-puzzle/
-├── public/                 # Client UI (no build step needed)
-│   ├── index.html          # Semantic, accessible HTML5 layout
-│   ├── styles.css          # Theme, responsive layout, animations
-│   └── app.js              # State machine, DOM rendering, fetch calls
+├── public/                # the game UI: index.html, styles.css, app.js
 ├── src/
-│   ├── config.js           # Scoring rules & question thresholds
-│   ├── controllers/        # Server validation & scoring logic
-│   ├── data/               # Pipeline definitions & 16-question bank
-│   ├── db/                 # Pluggable store (Memory vs. Supabase)
-│   ├── routes/             # REST API endpoints (/api/game, /api/leaderboard)
-│   └── utils/              # Cryptographic shuffle & HTTP error handling
-├── docs/                   # Visuals and screenshots for documentation
-├── supabase/
-│   └── schema.sql          # PostgreSQL table definition with RLS
-├── render.yaml             # 1-click cloud blueprint specification
-└── tests/
-    └── api.test.js         # Automated end-to-end game tests
+│   ├── config.js          # scoring rules
+│   ├── controllers/       # answer checking and scoring
+│   ├── data/              # pipeline stages and the 16-question bank
+│   ├── db/                # in-memory and Supabase stores
+│   ├── routes/            # /api/game and /api/leaderboard
+│   └── utils/             # shuffle, game codes, HTTP errors
+├── supabase/schema.sql    # tables with row-level security
+├── tests/api.test.js      # API tests (node --test)
+├── docs/                  # images for this README
+└── render.yaml            # Render blueprint
 ```
 
----
+## Customising
 
-## 🎯 Scoring System
+To use your own questions, edit `src/data/quizQuestions.js`. Stage names, descriptions and hints are in `src/data/pipelineStages.js`, and the scoring rules are in `src/config.js`.
 
-| Milestone | Rules | Max Points |
-| :--- | :--- | :--- |
-| **Pipeline Puzzle** | 1st attempt: 20 pts &bull; 2nd attempt: 15 pts &bull; 3rd+ attempt: 10 pts | 20 pts |
-| **Quiz Questions** | 6 questions randomly selected &bull; 10 pts per correct answer | 60 pts |
-| **Total Possible** | | **80 pts (100%)** |
+## License
 
----
-
-## 🤝 Contributing & Customizing
-
-- **Add your own questions**: Edit `src/data/quizQuestions.js` with your topic-specific questions.
-- **Change stage names or hints**: Modify `src/data/pipelineStages.js`.
-- **Tweak scoring thresholds**: Adjust `src/config.js`.
-
----
-
-## 📄 License
-
-Distributed under the [MIT License](LICENSE). Built for students, engineers, and educators everywhere.
+MIT. See [LICENSE](LICENSE).
