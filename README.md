@@ -59,7 +59,7 @@ At the end, players receive a downloadable scorecard showing their percentage an
 
 We built this intentionally lean: zero front-end build tools, zero giant client bundles, and pure server-side authority.
 
-- **Server-Authoritative Validation**: The browser never decides if an answer is right or calculates scores. Every swap verification and quiz answer is validated strictly in Node.js to keep things tamper-proof.
+- **Server-Authoritative Validation**: The browser never decides if an answer is right or calculates scores. Every swap verification and quiz answer is validated in Node.js rather than trusted to client-side scoring.
 - **Dual Storage Modes**:
   - **In-Memory Store (Default for quick sessions)**: Set `USE_MEMORY_STORE=true` and run the entire game without setting up any external database.
   - **Supabase PostgreSQL**: Connect a free Supabase instance for persistent multi-day events and permanent leaderboards.
@@ -78,10 +78,10 @@ git clone https://github.com/Pratikvatsh/devops-pipeline-puzzle.git
 cd devops-pipeline-puzzle
 
 # 2. Install dependencies
-npm install
+npm ci
 
-# 3. Configure local environment (runs in-memory by default)
-cp .env.example .env
+# 3. Copy .env.example to .env (PowerShell: Copy-Item .env.example .env)
+# Set USE_MEMORY_STORE=true in .env for a local demo without Supabase
 
 # 4. Start the server
 npm start
@@ -96,7 +96,7 @@ Visit **`http://localhost:3000`** in your browser.
 
 ## ☁️ Deploy in 1 Click (Render)
 
-You can host this live for free on Render so everyone in your room can play:
+The included Render blueprint can deploy the app for browser-based play. Hosting plans and pricing depend on your Render account:
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Pratikvatsh/devops-pipeline-puzzle)
 
@@ -106,7 +106,7 @@ You can host this live for free on Render so everyone in your room can play:
    Render will read `render.yaml`, install packages, and boot the web service.
 4. Share the generated `https://<your-app>.onrender.com` link with your players!
 
-*(The free tier boots in in-memory mode out of the box with zero external database credentials required.)*
+The blueprint uses temporary in-memory storage. Scores are lost when the service restarts; configure Supabase for persistence.
 
 ---
 
