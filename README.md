@@ -3,7 +3,7 @@
 [![CI](https://github.com/Pratikvatsh/devops-pipeline-puzzle/actions/workflows/ci.yml/badge.svg)](https://github.com/Pratikvatsh/devops-pipeline-puzzle/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-A browser game that teaches the stages of a DevOps pipeline. Players put six shuffled stages in order, answer a short quiz, and see where they land on a live leaderboard. A game takes about five minutes, and players join from a phone with just a name, so it's easy to run with a room full of students at a workshop or hackathon.
+A browser game that teaches the stages of a DevOps pipeline. Players put six shuffled stages in order, answer a short quiz, and see where they land on a shared leaderboard. A game takes about five minutes, and players join from a phone with just a name, so it's easy to run with a room full of students at a workshop or hackathon.
 
 <p align="center">
   <img src="docs/hero-banner.jpg" width="900" alt="DevOps Pipeline Puzzle banner showing the six stages: Code, Build, Test, Package, Deploy and Monitor" />
@@ -29,7 +29,7 @@ Next come six questions drawn at random from a bank of 16. They cover Git, CI/CD
 
 ### 3. Check the score
 
-The results card shows the score as a percentage along with the game code, and players can download it as a PNG. The leaderboard lists the top 20 scores.
+The results card shows the score as a percentage along with the game code, and players can download it as a PNG. The leaderboard shows the top 20 scores when you open it. Select **Refresh** to see new results.
 
 <p align="center">
   <img src="docs/results-card.png" width="48%" alt="Results card with the final score and game code" />
@@ -47,7 +47,7 @@ The results card shows the score as a percentage along with the game code, and p
 
 ## Design notes
 
-The server decides every point. The browser only sends the player's stage order and chosen answers, and the Node.js server checks them and keeps the score, so editing the page in the browser's dev tools can't change a result. One of the tests sends the same answer several times in parallel and checks that the question only scores once.
+The server decides every point. The browser only sends the player's stage order and chosen answers, and the Node.js server checks them and keeps the score, so editing the page in the browser's dev tools can't change a result. The [duplicate answer test](tests/api.test.js#L240) sends the same answer several times in parallel and checks that the question only scores once.
 
 Stage order and question selection use a Fisher-Yates shuffle driven by `crypto.randomInt`, and each game gets a random code such as `GAME-3F9A1C`.
 
@@ -59,7 +59,7 @@ Game state and the leaderboard live in Supabase (PostgreSQL). For local play or 
 
 ## Run it locally
 
-You need Node.js 18 or newer. CI tests on Node 22 and 24.
+You need Node.js 22 or newer for the Supabase client. CI tests on Node 22 and 24.
 
 ```bash
 git clone https://github.com/Pratikvatsh/devops-pipeline-puzzle.git
